@@ -6,12 +6,22 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
   quality-and-build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - name: Checkout repository (SHA-256 compatible)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          rm -rf .git
+          git init --object-format=sha256 .
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git fetch --no-tags --depth=1 origin "${GITHUB_SHA}"
+          git checkout --detach "${GITHUB_SHA}"
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -35,7 +45,9 @@ jobs:
         run: npm run test
 
       - name: Build static assets
+        env:
+          VITE_BASE_PATH: /khoa-hoc-du-lieu/
         run: npm run build
 
       - name: Verify build artifact
-        run: test -f dist/index.html && test -f dist/manifest.webmanifest
+        run: test -f dist/index.html && test -f dist/manifest.webmanifest && test -f dist/sw.js
