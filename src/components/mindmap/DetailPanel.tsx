@@ -9,6 +9,7 @@ import {
   EyeOff,
   FileQuestion,
   Link2,
+  Pencil,
   Pin,
   Plus,
   Target,
@@ -52,6 +53,7 @@ interface DetailPanelProps {
   onChangeStatus: (nodeId: string, chapterId: string, status: MasteryStatus) => void;
   onToggleBookmark: (nodeId: string, chapterId: string) => void;
   onAddNote: (nodeId: string, chapterId: string, content: string) => void;
+  onUpdateNote: (note: PersonalNote, content: string) => void;
   onTogglePinNote: (note: PersonalNote) => void;
   onDeleteNote: (noteId: string) => void;
   onCreateHighlight: (hl: Omit<TextHighlight, 'id' | 'createdAt' | 'updatedAt'>, rect: DOMRect) => void;
@@ -74,6 +76,7 @@ export function DetailPanel({
   onChangeStatus,
   onToggleBookmark,
   onAddNote,
+  onUpdateNote,
   onTogglePinNote,
   onDeleteNote,
   onCreateHighlight,
@@ -85,6 +88,8 @@ export function DetailPanel({
   const [activeRecallMask, setActiveRecallMask] = useState(false);
   const [revealedIds, setRevealedIds] = useState<Set<string>>(new Set());
   const [noteInput, setNoteInput] = useState('');
+  const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
+  const [editingNoteText, setEditingNoteText] = useState('');
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [showExamEvidence, setShowExamEvidence] = useState(false);
 
@@ -619,25 +624,70 @@ export function DetailPanel({
           </div>
           {nodeNotes.map((n) => (
             <div key={n.id} className={`dp-note-item ${n.pinned ? 'pinned' : ''}`}>
-              <p>{n.content}</p>
-              <div className="dp-note-actions">
-                <button
-                  type="button"
-                  className="dp-mini-btn"
-                  onClick={() => onTogglePinNote(n)}
-                  title={n.pinned ? 'Bỏ ghim' : 'Ghim ghi chú'}
-                >
-                  <Pin size={12} /> {n.pinned ? 'Đã ghim' : 'Ghim'}
-                </button>
-                <button
-                  type="button"
-                  className="dp-mini-btn danger"
-                  onClick={() => onDeleteNote(n.id)}
-                  title="Xóa ghi chú"
-                >
-                  <Trash2 size={12} />
-                </button>
-              </div>
+              {editingNoteId === n.id ? (
+                <div className="dp-note-form">
+                  <textarea
+                    rows={2}
+                    value={editingNoteText}
+                    onChange={(e) => setEditingNoteText(e.target.value)}
+                    className="dp-note-textarea"
+                  />
+                  <div className="dp-note-actions">
+                    <button
+                      type="button"
+                      className="dp-mini-btn primary"
+                      onClick={() => {
+                        if (editingNoteText.trim()) {
+                          onUpdateNote(n, editingNoteText.trim());
+                        }
+                        setEditingNoteId(null);
+                      }}
+                    >
+                      <Check size={12} /> Lưu sửa
+                    </button>
+                    <button
+                      type="button"
+                      className="dp-mini-btn"
+                      onClick={() => setEditingNoteId(null)}
+                    >
+                      Hủy
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <>
+                  <p>{n.content}</p>
+                  <div className="dp-note-actions">
+                    <button
+                      type="button"
+                      className="dp-mini-btn"
+                      onClick={() => onTogglePinNote(n)}
+                      title={n.pinned ? 'Bỏ ghim' : 'Ghim ghi chú'}
+                    >
+                      <Pin size={12} /> {n.pinned ? 'Đã ghim' : 'Ghim'}
+                    </button>
+                    <button
+                      type="button"
+                      className="dp-mini-btn"
+                      onClick={() => {
+                        setEditingNoteId(n.id);
+                        setEditingNoteText(n.content);
+                      }}
+                      title="Chỉnh sửa ghi chú"
+                    >
+                      <Pencil size={12} /> Sửa
+                    </button>
+                    <button
+                      type="button"
+                      className="dp-mini-btn danger"
+                      onClick={() => onDeleteNote(n.id)}
+                      title="Xóa ghi chú"
+                    >
+                      <Trash2 size={12} />
+                    </button>
+                  </div>
+                </>
+              )}
             </div>
           ))}
         </div>

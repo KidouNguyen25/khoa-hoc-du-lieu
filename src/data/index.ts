@@ -9,6 +9,19 @@ import { CH06_NODE } from './chapters/ch06';
 import { CH07_NODE } from './chapters/ch07';
 import { CH08_NODE } from './chapters/ch08';
 import { CH_EXAM_NODE } from './chapters/chExam';
+import { enrichChapterNode } from './enrichTree';
+
+const ENRICHED_CHAPTERS: KnowledgeNode[] = [
+  enrichChapterNode(CH01_NODE),
+  enrichChapterNode(CH02_NODE),
+  enrichChapterNode(CH03_NODE),
+  enrichChapterNode(CH04_NODE),
+  enrichChapterNode(CH05_NODE),
+  enrichChapterNode(CH06_NODE),
+  enrichChapterNode(CH07_NODE),
+  enrichChapterNode(CH08_NODE),
+  enrichChapterNode(CH_EXAM_NODE),
+];
 
 export const ROOT_NODE: KnowledgeNode = {
   id: 'root',
@@ -39,17 +52,7 @@ export const ROOT_NODE: KnowledgeNode = {
   flashcardIds: [],
   order: 0,
   contentVersion: 1,
-  children: [
-    CH01_NODE,
-    CH02_NODE,
-    CH03_NODE,
-    CH04_NODE,
-    CH05_NODE,
-    CH06_NODE,
-    CH07_NODE,
-    CH08_NODE,
-    CH_EXAM_NODE,
-  ],
+  children: ENRICHED_CHAPTERS,
 };
 
 export const CHAPTER_NODES: KnowledgeNode[] = ROOT_NODE.children;
@@ -65,6 +68,13 @@ function indexTree(node: KnowledgeNode) {
   }
 }
 indexTree(ROOT_NODE);
+
+const CHAPTER_ID_SET = new Set(CHAPTERS.map((c) => c.id));
+
+/** Core Level-2 curriculum & exam topics used as primary denominator for study progress */
+export const TOPIC_STUDY_NODES: KnowledgeNode[] = ALL_NODES_LIST.filter(
+  (n) => n.parentId !== null && CHAPTER_ID_SET.has(n.parentId) && n.type !== 'SummaryNode'
+);
 
 export function getAncestorIds(nodeId: string): string[] {
   const path: string[] = [];

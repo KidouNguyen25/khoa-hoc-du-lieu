@@ -5,7 +5,7 @@ import type {
   NodeProgressRecord,
   QuizAttemptRecord,
 } from '@/types';
-import { ALL_NODES_LIST } from '@/data';
+import { TOPIC_STUDY_NODES } from '@/data';
 import { FLASHCARDS } from '@/data/flashcards';
 
 export interface SmartReviewItem {
@@ -47,8 +47,7 @@ export function buildSmartReviewList(
 
   const results: SmartReviewItem[] = [];
 
-  for (const node of ALL_NODES_LIST) {
-    if (node.id === 'root' || node.type === 'ChapterNode' || node.type === 'SummaryNode') continue;
+  for (const node of TOPIC_STUDY_NODES) {
 
     let score = 0;
     const reasons: string[] = [];

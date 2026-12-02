@@ -24,7 +24,7 @@ import type {
   TextHighlight,
   UserPreferences,
 } from '@/types';
-import { ALL_NODES_LIST, ALL_NODES_MAP, CHAPTERS, CHAPTER_MAP } from '@/data';
+import { ALL_NODES_MAP, CHAPTERS, CHAPTER_MAP, TOPIC_STUDY_NODES } from '@/data';
 import { EXAM_SOURCES, EXAM_STRUCTURE_BREAKDOWN, EXAM_TREND_MATRIX } from '@/data/exams';
 import { FLASHCARDS } from '@/data/flashcards';
 import { CODE_EXERCISES } from '@/data/exercises';
@@ -77,14 +77,13 @@ export function ExamCenterModal({
   const [hlColorFilter, setHlColorFilter] = useState<HighlightColor | 'all'>('all');
   const [hlChapterFilter, setHlChapterFilter] = useState<string>('all');
   const [hlQuery, setHlQuery] = useState('');
+  const [nbChapterFilter, setNbChapterFilter] = useState<string>('all');
+  const [nbQuery, setNbQuery] = useState('');
   const [importMode, setImportMode] = useState<'merge' | 'overwrite'>('merge');
   const [backupStatus, setBackupStatus] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
-  const studyNodes = useMemo(
-    () => ALL_NODES_LIST.filter((n) => n.id !== 'root' && n.type !== 'ChapterNode' && n.type !== 'SummaryNode'),
-    []
-  );
+  const studyNodes = TOPIC_STUDY_NODES;
 
   const stats = useMemo(() => {
     let learned = 0;
@@ -442,61 +441,98 @@ export function ExamCenterModal({
           {/* TAB 4: NOTES & BOOKMARKS */}
           {tab === 'notes-bookmarks' && (
             <div className="center-section">
+              <div className="quiz-filters" style={{ padding: 0, border: 'none', marginBottom: 12 }}>
+                <input
+                  type="text"
+                  className="hl-search-input"
+                  value={nbQuery}
+                  onChange={(e) => setNbQuery(e.target.value)}
+                  placeholder="Tìm kiếm trong ghi chú hoặc tên mục đã đánh dấu..."
+                />
+                <select value={nbChapterFilter} onChange={(e) => setNbChapterFilter(e.target.value)}>
+                  <option value="all">Tất cả chương</option>
+                  {CHAPTERS.map((c) => <option key={c.id} value={c.id}>{c.shortLabel}: {c.title}</option>)}
+                </select>
+              </div>
+
               <h3 className="center-h3">Kiến thức đã đánh dấu (Bookmarks — {bookmarks.length})</h3>
-              {bookmarks.length === 0 ? (
-                <p className="muted">Chưa có mục nào được đánh dấu.</p>
+              {bookmarks.filter((b) => {
+                if (nbChapterFilter !== 'all' && b.chapterId !== nbChapterFilter) return false;
+                const title = ALL_NODES_MAP.get(b.nodeId)?.title ?? b.nodeId;
+                return !nbQuery.trim() || title.toLowerCase().includes(nbQuery.trim().toLowerCase());
+              }).length === 0 ? (
+                <p className="muted">Chưa có mục đánh dấu nào khớp bộ lọc.</p>
               ) : (
                 <div className="dp-chip-list" style={{ marginBottom: 16 }}>
-                  {bookmarks.map((b) => {
-                    const node = ALL_NODES_MAP.get(b.nodeId);
-                    return (
-                      <div key={b.nodeId} className="bm-pill">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            onJumpToNode(b.nodeId);
-                            onClose();
-                          }}
-                        >
-                          {node?.title ?? b.nodeId}
-                        </button>
-                        <button type="button" onClick={() => onRemoveBookmark(b.nodeId)} aria-label="Bỏ đánh dấu">
-                          <X size={12} />
-                        </button>
-                      </div>
-                    );
-                  })}
+                  {bookmarks
+                    .filter((b) => {
+                      if (nbChapterFilter !== 'all' && b.chapterId !== nbChapterFilter) return false;
+                      const title = ALL_NODES_MAP.get(b.nodeId)?.title ?? b.nodeId;
+                      return !nbQuery.trim() || title.toLowerCase().includes(nbQuery.trim().toLowerCase());
+                    })
+                    .map((b) => {
+                      const node = ALL_NODES_MAP.get(b.nodeId);
+                      return (
+                        <div key={b.nodeId} className="bm-pill">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              onJumpToNode(b.nodeId);
+                              onClose();
+                            }}
+                          >
+                            {node?.title ?? b.nodeId}
+                          </button>
+                          <button type="button" onClick={() => onRemoveBookmark(b.nodeId)} aria-label="Bỏ đánh dấu">
+                            <X size={12} />
+                          </button>
+                        </div>
+                      );
+                    })}
                 </div>
               )}
 
               <h3 className="center-h3">Tất cả ghi chú cá nhân ({notes.length})</h3>
-              {notes.length === 0 ? (
-                <p className="muted">Chưa có ghi chú cá nhân nào. Mở bất kỳ node nào trên Mindmap để thêm ghi chú.</p>
+              {notes.filter((n) => {
+                if (nbChapterFilter !== 'all' && n.chapterId !== nbChapterFilter) return false;
+                const title = ALL_NODES_MAP.get(n.nodeId)?.title ?? n.nodeId;
+                return !nbQuery.trim() || `${title} ${n.content}`.toLowerCase().includes(nbQuery.trim().toLowerCase());
+              }).length === 0 ? (
+                <p className="muted">Chưa có ghi chú cá nhân nào khớp bộ lọc. Mở bất kỳ node nào trên Mindmap để thêm ghi chú.</p>
               ) : (
                 <div className="hl-library-list">
-                  {notes.map((n) => (
-                    <div key={n.id} className="hl-lib-item">
-                      <div className="hl-lib-top">
-                        <strong>{ALL_NODES_MAP.get(n.nodeId)?.title ?? n.nodeId}</strong>
+                  {notes
+                    .filter((n) => {
+                      if (nbChapterFilter !== 'all' && n.chapterId !== nbChapterFilter) return false;
+                      const title = ALL_NODES_MAP.get(n.nodeId)?.title ?? n.nodeId;
+                      return !nbQuery.trim() || `${title} ${n.content}`.toLowerCase().includes(nbQuery.trim().toLowerCase());
+                    })
+                    .map((n) => (
+                      <div key={n.id} className="hl-lib-item">
+                        <div className="hl-lib-top">
+                          <span className="mini-ch-tag" style={{ backgroundColor: CHAPTER_MAP[n.chapterId]?.color }}>
+                            {CHAPTER_MAP[n.chapterId]?.shortLabel}
+                          </span>
+                          <strong>{ALL_NODES_MAP.get(n.nodeId)?.title ?? n.nodeId}</strong>
+                        </div>
+                        <p>{n.content}</p>
+                        <div className="hl-lib-actions">
+                          <button
+                            type="button"
+                            className="dp-mini-btn primary"
+                            onClick={() => {
+                              onJumpToNode(n.nodeId);
+                              onClose();
+                            }}
+                          >
+                            <MapPin size={12} /> Mở node
+                          </button>
+                          <button type="button" className="dp-mini-btn danger" onClick={() => onDeleteNote(n.id)}>
+                            <Trash2 size={12} /> Xóa
+                          </button>
+                        </div>
                       </div>
-                      <p>{n.content}</p>
-                      <div className="hl-lib-actions">
-                        <button
-                          type="button"
-                          className="dp-mini-btn primary"
-                          onClick={() => {
-                            onJumpToNode(n.nodeId);
-                            onClose();
-                          }}
-                        >
-                          <MapPin size={12} /> Mở node
-                        </button>
-                        <button type="button" className="dp-mini-btn danger" onClick={() => onDeleteNote(n.id)}>
-                          <Trash2 size={12} /> Xóa
-                        </button>
-                      </div>
-                    </div>
-                  ))}
+                    ))}
                 </div>
               )}
             </div>
@@ -526,6 +562,13 @@ export function ExamCenterModal({
                   onClick={() => downloadJson(notes, 'khdl-notes.json')}
                 >
                   <Download size={14} /> Export riêng Ghi chú
+                </button>
+                <button
+                  type="button"
+                  className="btn-secondary"
+                  onClick={() => downloadJson([...progressMap.values()], 'khdl-progress.json')}
+                >
+                  <Download size={14} /> Export riêng Tiến độ
                 </button>
               </div>
 

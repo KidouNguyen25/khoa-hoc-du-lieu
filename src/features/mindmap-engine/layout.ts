@@ -43,19 +43,20 @@ export interface LayoutOptions {
 }
 
 const NODE_WIDTH_BY_DEPTH: Record<number, number> = {
-  0: 256,
-  1: 248,
+  0: 258,
+  1: 252,
   2: 268,
-  3: 244,
+  3: 242,
+  4: 228,
 };
 
 function estimateNodeHeight(node: KnowledgeNode, depth: number): number {
-  if (depth === 0) return 118;
-  if (depth === 1) return 102;
-  const titleLines = Math.ceil(node.title.length / 32);
-  const summaryLines = Math.min(2, Math.ceil(node.summary.length / 44));
+  if (depth === 0) return 124;
+  if (depth === 1) return 108;
+  const titleLines = Math.ceil(node.title.length / 31);
+  const summaryLines = Math.min(3, Math.ceil(node.summary.length / 40));
   const extraBadges = node.examReferences.length > 0 || node.exerciseIds.length > 0 ? 24 : 0;
-  return Math.max(84, 38 + titleLines * 19 + summaryLines * 16 + extraBadges);
+  return Math.max(88, 42 + titleLines * 19 + summaryLines * 16 + extraBadges);
 }
 
 function getNodeColor(node: KnowledgeNode): string {
@@ -85,9 +86,13 @@ function nodeMatchesViewFilter(
     );
   }
   if (viewMode === 'review') {
+    if (node.id === 'root' || node.type === 'ChapterNode' || node.type === 'SummaryNode') return false;
+    // Focus review mode on core curriculum topics not yet understood or answered wrong
+    const isCoreTopic = Boolean(node.parentId && CHAPTER_MAP[node.parentId]);
+    if (!isCoreTopic) return false;
     const prog = progressMap.get(node.id);
     const status = prog?.status ?? 0;
-    return status === 0 || status === 4 || wrongNodeIds.has(node.id);
+    return status < 3 || status === 4 || wrongNodeIds.has(node.id);
   }
   return true;
 }
@@ -165,7 +170,7 @@ function measureBranch(
   expandedIds: Set<string>,
   autoExpandFiltered: boolean
 ): MeasureTree {
-  const width = NODE_WIDTH_BY_DEPTH[Math.min(depth, 3)] ?? 244;
+  const width = NODE_WIDTH_BY_DEPTH[Math.min(depth, 4)] ?? 228;
   const height = estimateNodeHeight(node, depth);
   const isExpanded = depth === 0 || autoExpandFiltered || expandedIds.has(node.id);
   const visibleChildren = isExpanded
@@ -193,8 +198,7 @@ export function computeMindmapLayout(options: LayoutOptions): MindmapLayoutResul
     options.viewMode === 'exam-focus' ||
     options.viewMode === 'formula' ||
     options.viewMode === 'code' ||
-    options.viewMode === 'focus' ||
-    options.viewMode === 'chapter';
+    options.viewMode === 'review';
 
   const highlightedSet = new Set<string>([
     options.selectedNodeId,

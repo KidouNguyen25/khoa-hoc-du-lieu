@@ -1,7 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ChevronLeft,
-  ChevronRight,
   ClipboardCheck,
   Code2,
   Compass,
@@ -16,8 +15,10 @@ import {
   Moon,
   PanelLeftClose,
   PanelLeftOpen,
+  Printer,
   Redo2,
   RotateCcw,
+  Scan,
   Search,
   Settings,
   Shrink,
@@ -50,6 +51,7 @@ import {
   CHAPTERS,
   getAncestorIds,
   ROOT_NODE,
+  TOPIC_STUDY_NODES,
 } from '@/data';
 import {
   clearAllLearningData,
@@ -122,6 +124,7 @@ export default function App() {
   const [sidebarOpen, setSidebarOpen] = useState<boolean>(() => window.innerWidth >= 1024);
   const [showMiniMap, setShowMiniMap] = useState<boolean>(true);
   const [zoomPercent, setZoomPercent] = useState<number>(90);
+  const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
   const [settingsOpen, setSettingsOpen] = useState<boolean>(false);
   const [storageError, setStorageError] = useState<string | null>(null);
 
@@ -243,14 +246,11 @@ export default function App() {
   );
 
   const overallProgress = useMemo(() => {
-    const topics = ALL_NODES_LIST.filter(
-      (n) => n.id !== 'root' && n.type !== 'ChapterNode' && n.type !== 'SummaryNode'
-    );
-    const done = topics.filter((n) => (progressMap.get(n.id)?.status ?? 0) >= 3).length;
+    const done = TOPIC_STUDY_NODES.filter((n) => (progressMap.get(n.id)?.status ?? 0) >= 3).length;
     return {
       done,
-      total: topics.length,
-      percent: topics.length ? Math.round((done / topics.length) * 100) : 0,
+      total: TOPIC_STUDY_NODES.length,
+      percent: TOPIC_STUDY_NODES.length ? Math.round((done / TOPIC_STUDY_NODES.length) * 100) : 0,
     };
   }, [progressMap]);
 
@@ -508,6 +508,12 @@ export default function App() {
     putNote(note).catch(() => setStorageError('Không thể lưu ghi chú cá nhân.'));
   }, []);
 
+  const handleUpdateNote = useCallback((note: PersonalNote, content: string) => {
+    const updated = { ...note, content, updatedAt: Date.now() };
+    setNotes((prev) => prev.map((n) => (n.id === note.id ? updated : n)));
+    putNote(updated).catch(() => setStorageError('Không thể cập nhật ghi chú.'));
+  }, []);
+
   const handleTogglePinNote = useCallback((note: PersonalNote) => {
     const updated = { ...note, pinned: !note.pinned, updatedAt: Date.now() };
     setNotes((prev) => prev.map((n) => (n.id === note.id ? updated : n)));
@@ -571,6 +577,12 @@ export default function App() {
     setQuizAttempts([]);
     setCodeAttempts([]);
     setFlashcardStates(new Map());
+  }, []);
+
+  useEffect(() => {
+    const onFsChange = () => setIsFullscreen(Boolean(document.fullscreenElement));
+    document.addEventListener('fullscreenchange', onFsChange);
+    return () => document.removeEventListener('fullscreenchange', onFsChange);
   }, []);
 
   const toggleFullscreen = () => {
@@ -876,6 +888,16 @@ export default function App() {
                   >
                     Backup / Restore
                   </button>
+                  <button
+                    type="button"
+                    className="dp-mini-btn"
+                    onClick={() => {
+                      setSettingsOpen(false);
+                      window.print();
+                    }}
+                  >
+                    <Printer size={12} /> In / PDF
+                  </button>
                 </div>
               </div>
             )}
@@ -1028,7 +1050,7 @@ export default function App() {
               <ZoomIn size={15} />
             </button>
             <button type="button" onClick={() => issueCamera('fit')} title="Vừa màn hình (0)">
-              <Maximize2 size={15} />
+              <Scan size={15} />
             </button>
             <button type="button" onClick={() => issueCamera('center')} title="Căn giữa sơ đồ">
               <Compass size={15} />
@@ -1070,8 +1092,7 @@ export default function App() {
               <MapIcon size={15} />
             </button>
             <button type="button" onClick={toggleFullscreen} title="Toàn màn hình">
-              {document.fullscreenElement ? <Minimize2 size={15} /> : <ChevronRight size={15} style={{ display: 'none' }} />}
-              <Maximize2 size={14} />
+              {isFullscreen ? <Minimize2 size={15} /> : <Maximize2 size={14} />}
             </button>
             {!detailOpen && selectedNodeId !== 'root' && (
               <button
@@ -1101,6 +1122,7 @@ export default function App() {
             onChangeStatus={handleChangeStatus}
             onToggleBookmark={handleToggleBookmark}
             onAddNote={handleAddNote}
+            onUpdateNote={handleUpdateNote}
             onTogglePinNote={handleTogglePinNote}
             onDeleteNote={handleDeleteNote}
             onCreateHighlight={handleCreateHighlight}
@@ -1109,6 +1131,7 @@ export default function App() {
             onOpenQuizQuestion={(qId) => setQuizModalState({ open: true, questionId: qId, source: 'ALL' })}
             onFocusBranch={(nid) => {
               setSelectedNodeId(nid);
+              setExpandedIds((prev) => new Set([...prev, ...getAncestorIds(nid), nid]));
               updatePrefs({ viewMode: 'focus' });
             }}
           />

@@ -17,6 +17,7 @@ import type {
   TextHighlight,
 } from '@/types';
 import { computeMindmapLayout, type PositionedNode } from '@/features/mindmap-engine/layout';
+import { TOPIC_STUDY_NODES } from '@/data';
 import { AppIcon } from '@/components/common/Icon';
 import { HighlightableText } from '@/components/common/HighlightableText';
 
@@ -323,7 +324,16 @@ export function MindmapCanvas({
     const progress = progressMap.get(node.id);
     const status = progress?.status ?? 0;
     const isBookmarked = bookmarksSet.has(node.id);
-    const criticalChildCount = node.children.filter((c) => c.priority === 'critical').length;
+    const chapterTopics = isChapter ? node.children.filter((c) => c.type !== 'SummaryNode') : [];
+    const criticalChildCount = chapterTopics.filter((c) => c.priority === 'critical').length;
+    const chapterDoneCount = chapterTopics.filter((c) => (progressMap.get(c.id)?.status ?? 0) >= 3).length;
+    const chapterPct = chapterTopics.length ? Math.round((chapterDoneCount / chapterTopics.length) * 100) : 0;
+    const overallDone = node.id === 'root'
+      ? TOPIC_STUDY_NODES.filter((t) => (progressMap.get(t.id)?.status ?? 0) >= 3).length
+      : 0;
+    const overallPct = node.id === 'root' && TOPIC_STUDY_NODES.length
+      ? Math.round((overallDone / TOPIC_STUDY_NODES.length) * 100)
+      : 0;
 
     return (
       <div
@@ -413,9 +423,25 @@ export function MindmapCanvas({
 
           <div className="mm-node-meta">
             {node.weekIds[0] && <span className="mm-pill">{node.weekIds.join(', ')}</span>}
+            {node.id === 'root' && (
+              <>
+                <span className="mm-pill">8 chương</span>
+                <span className="mm-pill mm-pill-done" title="Tiến độ học tập tổng thể">
+                  Tiến độ {overallPct}%
+                </span>
+              </>
+            )}
+            {isChapter && chapterTopics.length > 0 && (
+              <span className="mm-pill">{chapterTopics.length} chủ đề</span>
+            )}
             {node.type === 'ChapterNode' && criticalChildCount > 0 && (
               <span className="mm-pill mm-pill-red" title="Số mục trọng tâm">
                 <Target size={11} /> {criticalChildCount} trọng tâm
+              </span>
+            )}
+            {isChapter && chapterTopics.length > 0 && (
+              <span className="mm-pill mm-pill-done" title="Tiến độ chương">
+                {chapterPct}%
               </span>
             )}
             {node.examReferences.length > 0 && (
