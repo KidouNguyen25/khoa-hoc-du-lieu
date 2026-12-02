@@ -73,6 +73,7 @@ import {
 import { searchKnowledge } from '@/features/search/searchEngine';
 import { computeNextSRState, type ReviewRating } from '@/features/spaced-repetition/sm2';
 import { HIGHLIGHT_COLORS } from '@/features/highlight/highlightEngine';
+import { ChapterSheet } from '@/components/mindmap/ChapterSheet';
 import { MindmapCanvas } from '@/components/mindmap/MindmapCanvas';
 import { DetailPanel } from '@/components/mindmap/DetailPanel';
 import { HighlightPalette } from '@/components/highlight/HighlightPalette';
@@ -122,6 +123,7 @@ export default function App() {
   });
   const [detailOpen, setDetailOpen] = useState<boolean>(() => /^#\/node\//.test(window.location.hash));
   const [sidebarOpen, setSidebarOpen] = useState<boolean>(() => window.innerWidth >= 1024);
+  const [chapterCanvas, setChapterCanvas] = useState(false);
   const [showMiniMap, setShowMiniMap] = useState<boolean>(true);
   const [zoomPercent, setZoomPercent] = useState<number>(90);
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
@@ -321,6 +323,8 @@ export default function App() {
   const selectChapter = useCallback(
     (chapterId: string) => {
       setActiveChapterId(chapterId);
+      setChapterCanvas(false);
+      if (chapterId !== 'root') setSidebarOpen(false);
       setSelectedNodeId(chapterId);
       setDetailOpen(false);
       setExpandedIds((prev) => {
@@ -616,6 +620,7 @@ export default function App() {
   }, [handleRedoHighlight, handleUndoHighlight, issueCamera]);
 
   const activeChapterMeta = CHAPTER_MAP[activeChapterId];
+  const sheetChapter = prefs.viewMode === 'chapter' && !chapterCanvas ? CHAPTER_NODES.find(n => n.id === activeChapterId) : undefined;
 
   return (
     <div
@@ -928,6 +933,7 @@ export default function App() {
           ))}
         </div>
 
+        {prefs.viewMode === 'chapter' && <button type="button" className="vm-pill sheet-switch" onClick={() => setChapterCanvas(v => !v)}>{chapterCanvas ? 'Mindmap dọc' : 'Sơ đồ kéo thả'}</button>}
         <div className="legend-hint">
           <span className="legend-red-box" /> Viền đỏ = Trọng tâm 3/3 đề
           <span className="sep">·</span>
@@ -1012,6 +1018,19 @@ export default function App() {
         )}
 
         <main className="canvas-stage">
+          {sheetChapter && activeChapterMeta ? <ChapterSheet
+            chapter={sheetChapter}
+            meta={activeChapterMeta}
+            highlights={highlights}
+            autoHighlight={prefs.autoHighlight}
+            defaultColor={prefs.defaultHighlightColor}
+            onCreateHighlight={handleCreateHighlight}
+            onSelectHighlight={(hl, rect) => setActivePalette({ highlight: hl, rect })}
+            onChapter={selectChapter}
+            onOpen={(id) => navigateToNode(id, true)}
+            onCode={(id) => setCodeModalState({ open: true, exerciseId: id })}
+            onQuiz={(id) => setQuizModalState({ open: true, questionId: id, source: 'ALL' })}
+          /> : <>
           <MindmapCanvas
             root={ROOT_NODE}
             viewMode={prefs.viewMode}
@@ -1105,6 +1124,7 @@ export default function App() {
               </button>
             )}
           </div>
+          </>}
         </main>
 
         {/* EXPANDABLE DETAIL PANEL */}

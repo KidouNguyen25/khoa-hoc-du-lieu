@@ -16,12 +16,16 @@ test.describe('KHDL Mindmap E2E Regression', () => {
     await expect(page.locator('[data-node-card="ch08-t11"]')).toBeVisible();
 
     // Click critical node with red border to open Detail Panel with KaTeX formula
-    await page.locator('[data-node-card="ch08-t11"]').click();
+    await expect(page.locator('.sheet-root')).toBeVisible();
+    await expect(page.locator('[data-node-card="ch08-t11"].sheet-critical')).toBeVisible();
+    await page.locator('[data-node-card="ch08-t11"] .sheet-detail').click();
     await expect(page.locator('.detail-panel')).toBeVisible();
     await expect(page.locator('.detail-panel .katex').first()).toBeVisible();
 
+    await page.getByRole('button', { name: 'Sơ đồ kéo thả', exact: true }).click();
     // Expand Level-3 sub-branches right on the Mindmap canvas
-    await page.getByRole('button', { name: /Mở rộng 8\.11/i }).click();
+    const expand = page.getByRole('button', { name: /Mở rộng 8\.11/i });
+    if (await expand.isVisible()) await expand.click();
     await expect(page.locator('[data-node-card="ch08-t11-formula"]')).toBeVisible();
 
     // Open Code Typing modal
@@ -49,5 +53,10 @@ test.describe('KHDL Mindmap E2E Regression', () => {
     await page.goto('./');
     await expect(page.locator('.mm-viewport')).toBeVisible();
     await expect(page.locator('[data-node-card="root"]')).toBeVisible();
+    await page.getByRole('button', { name: 'Mở thanh chương' }).click();
+    await page.getByRole('button', { name: /Ch\.2/i }).click();
+    await expect(page.locator('.sheet-root')).toBeVisible();
+    await expect(page.locator('.sheet-branch').first()).toBeVisible();
+    expect(await page.locator('.sheet-tree').evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
   });
 });
