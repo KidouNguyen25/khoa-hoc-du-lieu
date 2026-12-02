@@ -1,0 +1,82 @@
+import type { IconName } from '@/types';
+import {
+  AlertTriangle,
+  BarChart3,
+  Binary,
+  Bookmark,
+  BookOpen,
+  Brain,
+  Calculator,
+  CheckCircle2,
+  ClipboardCheck,
+  Code2,
+  Cpu,
+  Database,
+  Eye,
+  FileText,
+  Filter,
+  Flame,
+  GitBranch,
+  GraduationCap,
+  Layers,
+  Lightbulb,
+  LineChart,
+  Network,
+  NotebookPen,
+  RefreshCw,
+  Ruler,
+  Scale,
+  ScatterChart,
+  Sparkles,
+  Table,
+  Target,
+  Terminal,
+  Timer,
+  Workflow,
+  type LucideProps,
+} from 'lucide-react';
+
+const ICON_COMPONENTS: Record<IconName, React.FC<LucideProps>> = {
+  'book-open': BookOpen,
+  brain: Brain,
+  'file-text': FileText,
+  ruler: Ruler,
+  calculator: Calculator,
+  lightbulb: Lightbulb,
+  'alert-triangle': AlertTriangle,
+  database: Database,
+  table: Table,
+  filter: Filter,
+  sparkles: Sparkles,
+  'bar-chart-3': BarChart3,
+  'scatter-chart': ScatterChart,
+  'line-chart': LineChart,
+  network: Network,
+  'git-branch': GitBranch,
+  layers: Layers,
+  cpu: Cpu,
+  binary: Binary,
+  terminal: Terminal,
+  target: Target,
+  'graduation-cap': GraduationCap,
+  bookmark: Bookmark,
+  'check-circle-2': CheckCircle2,
+  'refresh-cw': RefreshCw,
+  'notebook-pen': NotebookPen,
+  timer: Timer,
+  'clipboard-check': ClipboardCheck,
+  flame: Flame,
+  workflow: Workflow,
+  'code-2': Code2,
+  eye: Eye,
+  scale: Scale,
+};
+
+interface AppIconProps extends LucideProps {
+  name: IconName;
+}
+
+export function AppIcon({ name, size = 16, ...rest }: AppIconProps) {
+  const Comp = ICON_COMPONENTS[name] ?? BookOpen;
+  return <Comp size={size} aria-hidden="true" {...rest} />;
+}
