@@ -4,11 +4,12 @@
 
 | Hạng mục kiểm tra | Lệnh thực thi | Kết quả | Chi tiết |
 |---|---|---|---|
-| Kiểm định dữ liệu kiến thức | `npm run validate:content` | **PASS** | 9 chương (8 chương giáo trình + nhánh Đề thi), 94 node, 14 công thức KaTeX, 5 thuật toán ML, 38 đoạn code, 178 câu hỏi, 35 flashcard, 19 bài Code Typing — 0 ID trùng, 0 liên kết hỏng |
+| Kiểm định dữ liệu kiến thức | `npm run validate:content` | **PASS** | 9 chương (8 chương giáo trình + nhánh Đề thi), 274 node phân cấp 5 tầng (Level 0–4, 64 node trọng tâm khung đỏ), 14 công thức gốc KaTeX (28 khối hiển thị), 5 thuật toán ML cốt lõi, 38 đoạn code gốc, 178 câu hỏi, 35 flashcard, 19 bài Code Typing — 0 ID trùng, 0 liên kết hỏng |
 | Static Lint | `npm run lint` | **PASS** | 0 lỗi, 0 cảnh báo ESLint + React Hooks |
 | TypeScript Strict Check | `npm run typecheck` | **PASS** | 0 lỗi biên dịch (`strict: true`, `noUnusedLocals: true`) |
-| Unit Tests (Vitest) | `npm run test` | **PASS** | 9/9 test case đạt (Layout không chồng chéo, bộ lọc Exam/Formula, Smart Highlight offset/context/overlap, Code Typing char diff, tìm kiếm tiếng Việt có/không dấu, SM-2 Spaced Repetition, kiểm định Backup JSON) |
+| Unit Tests (Vitest) | `npm run test` | **PASS** | 10/10 test case đạt (Layout tổng quan & phân cấp sâu Level 0–4 không chồng chéo, bộ lọc Exam/Formula, Smart Highlight offset/context/overlap, Code Typing char diff, tìm kiếm tiếng Việt có/không dấu, SM-2 Spaced Repetition, kiểm định Backup JSON) |
 | Production Static Build | `npm run build` | **PASS** | Build thành công với `VITE_BASE_PATH=/khoa-hoc-du-lieu/`, code-splitting lazy-load cho 4 modal học tập |
+| End-to-End Tests (Playwright) | `npm run test:e2e` | **PASS** | 2/2 kịch bản E2E đạt trên Chromium tại Desktop `1440×900` và Mobile `390×844` trên đường dẫn `/khoa-hoc-du-lieu/` |
 
 ## 2. Đối chiếu tiêu chí nghiệm thu
 
@@ -25,9 +26,9 @@
 ### P1 & P2 — Important & Enhancement Requirements
 - [x] Quiz luyện tập lọc theo đề/chương/độ khó/câu sai + Mock Exam đếm ngược không lộ đáp án.
 - [x] Flashcards Active Recall + Spaced Repetition (SM-2).
-- [x] Ghi chú cá nhân (ghim/xóa), Bookmark, theo dõi tiến độ 6 mức (0–5), Smart Review cục bộ.
-- [x] Light Mode / Dark Mode, cỡ chữ `A-/A+`, Reduced Motion, Responsive Desktop/Tablet/Mobile.
-- [x] Export/Import JSON (hợp nhất hoặc ghi đè có kiểm định schema), PWA Manifest & Service Worker offline, CI/CD GitHub Actions.
+- [x] Ghi chú cá nhân (thêm/sửa/ghim/xóa/tìm kiếm/lọc theo chương), Bookmark (lọc theo chương), theo dõi tiến độ 6 mức (0–5), Smart Review cục bộ.
+- [x] Light Mode / Dark Mode, cỡ chữ `A-/A+`, Reduced Motion, chế độ In / Lưu PDF, Responsive Desktop/Tablet/Mobile.
+- [x] Export/Import JSON (toàn bộ, riêng Highlight, riêng Ghi chú, riêng Tiến độ — hợp nhất hoặc ghi đè có kiểm định schema), PWA Manifest & Service Worker offline, CI/CD GitHub Actions tương thích repository Git SHA-256.
 
 ## 3. Giới hạn kỹ thuật đã ghi nhận minh bạch
 

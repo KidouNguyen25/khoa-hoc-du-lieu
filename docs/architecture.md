@@ -29,11 +29,12 @@ khoa-hoc-du-lieu/
 ├── .github/workflows/          # CI (lint, typecheck, validate, test, build) & GitHub Pages Deploy
 ├── public/                     # favicon.svg, manifest.webmanifest, sw.js
 ├── scripts/
-│   └── validate-content.mjs    # Kiểm tra toàn vẹn dữ liệu kiến thức, ID, liên kết, câu hỏi
+│   └── validate-content/validate.ts # Kiểm tra toàn vẹn dữ liệu kiến thức, ID, liên kết, câu hỏi
 ├── docs/                       # Tài liệu kiến trúc, phân tích đề thi, phủ kiến thức, QA
 ├── src/
 │   ├── types/                  # TypeScript schema cho Mindmap, ContentBlock, Exam, Storage
 │   ├── data/                   # Dữ liệu tách biệt hoàn toàn khỏi UI
+│   │   ├── enrichTree.ts       # Mở rộng cấu trúc phân cấp 5 tầng (Level 0–4) ổn định ID
 │   │   ├── chapters/           # 8 chương giáo trình (ch01..ch08) + nhánh phân tích đề thi
 │   │   ├── exams/              # Dữ liệu 3 đề thi gốc (EXAM-01..03) & ma trận xu hướng
 │   │   ├── questions/          # Ngân hàng câu hỏi gốc & luyện tập (phân biệt rõ nguồn)

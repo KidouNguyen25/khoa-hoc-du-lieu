@@ -40,6 +40,34 @@ describe('Mindmap Layout Engine', () => {
     }
   });
 
+  it('computes non-overlapping deep multi-level positions when topics and algorithms are expanded', () => {
+    const deep = computeMindmapLayout({
+      root: ROOT_NODE,
+      viewMode: 'chapter',
+      activeChapterId: 'ch08',
+      selectedNodeId: 'ch08-t03-algo',
+      expandedIds: new Set(['ch08', 'ch08-t03', 'ch08-t03-algo', 'ch08-t11']),
+      layoutDirection: 'two-sided',
+      showCrossLinks: false,
+      progressMap: new Map(),
+      wrongNodeIds: new Set(),
+    });
+
+    // Verify Level 3 (Formula/Algo/Practice) and Level 4 (Steps/Impl) nodes are positioned
+    expect(deep.nodes.some((n) => n.node.id === 'ch08-t03-formula')).toBe(true);
+    expect(deep.nodes.some((n) => n.node.id === 'ch08-t03-algo-steps')).toBe(true);
+
+    for (let i = 0; i < deep.nodes.length; i++) {
+      for (let j = i + 1; j < deep.nodes.length; j++) {
+        const a = deep.nodes[i];
+        const b = deep.nodes[j];
+        const overlapX = a.x < b.x + b.width && a.x + a.width > b.x;
+        const overlapY = a.y < b.y + b.height && a.y + a.height > b.y;
+        expect(overlapX && overlapY, `Deep overlap between ${a.node.id} and ${b.node.id}`).toBe(false);
+      }
+    }
+  });
+
   it('filters correctly in exam-focus and formula modes preserving parent hierarchy', () => {
     const examFocus = computeMindmapLayout({
       root: ROOT_NODE,
