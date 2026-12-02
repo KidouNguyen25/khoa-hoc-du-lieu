@@ -1,0 +1,19 @@
+{
+  "name": "KHDL Mindmap — Khoa học dữ liệu",
+  "short_name": "KHDL Mindmap",
+  "description": "Hệ thống ôn thi Khoa học dữ liệu tương tác với Mindmap, Smart Highlight, Code Typing và Exam Center.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#2563eb",
+  "lang": "vi",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
